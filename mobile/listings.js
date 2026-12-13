@@ -22,6 +22,7 @@ export async function publishListing(user, input) {
     description: input.description.trim(),
     location: input.location.trim(),
     price: (input.price || '').trim(),
+    details: input.details || {},
     status: 'pending',
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -48,6 +49,7 @@ export async function updateMyListing(id, ownerId, input) {
     description: (input.description || '').trim(),
     location: (input.location || '').trim(),
     price: (input.price || '').trim(),
+    details: input.details || {},
     updatedAt: serverTimestamp(),
   };
   if (!data.title || !data.description || !data.location) throw new Error('Titre, description et localisation sont obligatoires.');
