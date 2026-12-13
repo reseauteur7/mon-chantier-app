@@ -1,6 +1,5 @@
-import { collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, doc, updateDoc, deleteDoc } from "firebase/firestore";
+import { collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, doc, getDoc, updateDoc, deleteDoc } from "firebase/firestore";
 import { db } from "./firebase";
-import { doc, getDoc } from "firebase/firestore";
 
 const listings = () => {
   if (!db) throw new Error("Firebase n'est pas configuré. Renseignez .env.local.");
