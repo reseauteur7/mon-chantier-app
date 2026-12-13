@@ -15,7 +15,8 @@ export async function getPublishedListings(category = 'all') {
 
 export async function publishListing(user, input) {
   if (!user?.uid) throw new Error('Connectez-vous pour publier.');
-  const data = {\n    ownerId: user.uid,
+  const data = {
+    ownerId: user.uid,
     category: input.category,
     title: input.title.trim(),
     description: input.description.trim(),
