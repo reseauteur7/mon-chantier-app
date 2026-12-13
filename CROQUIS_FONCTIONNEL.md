@@ -1,143 +1,87 @@
 # Croquis fonctionnel — MON CHANTIER
 
 ## 1. Objectif
-Construire une marketplace indépendante de GOLDOR, spécialisée dans les parcelles, les biens immobiliers à vendre et les activités BTP en Côte d’Ivoire. Les fonctionnalités transversales éprouvées dans GOLDOR sont reprises comme modèles d'usage, puis adaptées au métier de MON CHANTIER. Aucun code métier GOLDOR, aucune clé et aucune règle Firebase de GOLDOR ne sont copiés.
+Construire une plateforme indépendante de GOLDOR dédiée aux parcelles, à l'immobilier à vendre et aux activités BTP en Côte d’Ivoire. GOLDOR sert uniquement de référence fonctionnelle; aucun secret ni règle de sécurité n'est copié.
 
-## 2. Navigation principale commune Web / Android
-- Accueil
-- Parcelles
-- Immobilier
-- Chantiers
-- Travaux & services
-- Matériaux
-- Professionnels
-- Recherche et filtres
-- Publier
-- Favoris
-- Messages
-- Notifications
-- Mon espace
+## 2. Principe fondamental des comptes
+MON CHANTIER ne sépare pas les utilisateurs ordinaires en « acheteurs » et « vendeurs ». Chaque personne possède un compte unique et peut, selon ses besoins et selon chaque opération, publier une offre, rechercher un bien, demander une visite, répondre à une annonce, proposer un service ou acheter/vendre. Une même personne peut changer de position d'une opération à l'autre sans changer de compte ni de rôle.
 
-La navigation Android est adaptée à l'écran mobile (barre inférieure et menus secondaires). Le Web conserve une navigation large et des panneaux latéraux lorsque l'espace le permet. Les fonctions et les intitulés restent cohérents entre les deux.
+Les interfaces doivent donc employer des termes neutres et contextuels : « Utilisateur », « Membre », « Mes publications », « Mes recherches », « Demandes reçues », « Demandes envoyées », « Visites », « Dossiers » et « Mes conversations ». Le rôle d'une personne dans une transaction est déterminé par l'annonce ou le dossier concerné, pas par une identité permanente d'acheteur ou de vendeur.
 
-## 3. Espaces par rôle
+Les espaces spécifiques sont réservés aux fonctions qui nécessitent des autorisations particulières : Professionnel, Représentant, Modération et Administration. Un utilisateur peut également disposer d'un profil professionnel, sans perdre son compte ordinaire.
 
-### Visiteur
-- Consulter les annonces approuvées.
-- Rechercher et filtrer les annonces.
-- Voir les fiches publiques et les profils professionnels publics.
-- Être invité à se connecter pour contacter, enregistrer un favori ou publier.
+## 3. Navigation commune Web / Android
+- Accueil, Parcelles, Immobilier, Chantiers, Travaux & services, Matériaux, Professionnels
+- Recherche et filtres, Publier, Favoris, Messages, Notifications, Mon espace
 
-### Acheteur
-- Tableau de bord et profil.
-- Recherche de parcelles et de biens immobiliers à vendre.
-- Favoris et alertes de recherche.
-- Demandes de visite et calendrier des visites.
-- Conversations liées aux annonces.
-- Dossiers de transaction et pièces associées.
-- Historique des demandes et notifications.
+## 4. Mon espace (compte unique)
+- Profil et informations du compte.
+- Mes publications : offres, demandes, recherches publiées, prestations et produits.
+- Mes recherches et favoris.
+- Demandes reçues et demandes envoyées.
+- Visites et rendez-vous.
+- Dossiers et documents liés aux opérations.
+- Conversations et notifications.
+- Historique et suivi des opérations.
 
-### Vendeur / propriétaire
-- Tableau de bord vendeur.
-- Créer, modifier, suspendre et clôturer ses annonces.
-- Suivre le statut de validation et les demandes de correction.
-- Gérer les demandes de contact et de visite.
-- Messagerie liée à chaque annonce.
-- Dossiers de vente, documents et historique.
-- Suivi des commissions et justificatifs.
+Une publication ou une opération précise si le membre intervient comme proposant, demandeur, propriétaire, candidat ou prestataire. Ces positions sont contextuelles et ne deviennent pas des rôles permanents du compte.
 
-### Professionnel / entreprise
-- Profil professionnel (entreprise BTP, artisan, fournisseur, bureau d'études, architecte, promoteur, partenaire financier).
-- Services, compétences, zone d'intervention et références.
-- Annonces de services et de matériaux.
-- Appels d'offres, demandes de devis et réponses.
-- Propositions techniques et financières.
-- Opportunités de partenariat et demandes de financement.
-- Conversations, dossiers et notifications.
+## 5. Espaces spécialisés
+### Professionnel
+Profil professionnel, services et compétences, matériaux et produits, appels d'offres, demandes de devis, propositions techniques et financières, partenariats, financements, références et documents.
 
-### Représentant / agent local
-- Candidature et validation par l'administration.
-- Profil et zone géographique d'intervention.
-- Suivi des demandes qui lui sont attribuées.
-- Visites, comptes rendus et dossiers.
-- Historique des activités et commissions éventuelles.
+### Représentant
+Candidature, validation, zone d'intervention, missions attribuées, visites, comptes rendus, dossiers et historique.
 
-### Modérateur
-- File des annonces en attente.
-- Contrôle des contenus et signalements.
-- Demandes de correction, refus ou suspension motivés.
-- Consultation des conversations/dossiers autorisés.
-- Transmission des cas sensibles à l'administration.
-- Journal des actions de modération.
+### Modération
+Annonces à examiner, signalements, demandes de correction, contenus suspendus, dossiers transmis et journal de modération.
 
-### Administrateur
-- Tableau de bord et indicateurs.
-- Utilisateurs, rôles et représentants.
-- Annonces et catégories.
-- Vérifications d'identité et dossiers professionnels.
-- Dossiers de transaction et demandes de visite.
-- Messagerie et conversations de groupe avec visibilité des rôles autorisés.
-- Signalements et litiges.
-- Commissions, paiements et justificatifs.
-- Publicités et campagnes.
-- Paramètres, journal d'audit et support.
+### Administration
+Tableau de bord, utilisateurs et autorisations, annonces et catégories, vérifications KYC, dossiers et visites, messages et groupes, commissions et paiements, publicités, représentants, journal des actions, paramètres et support.
 
-## 4. Catégories métier et formulaires
-
+## 6. Catégories métier
 ### Parcelles
 Offre ou recherche; nature du terrain; superficie; lot/îlot; localisation; documents fonciers déclarés; accès; réseaux; bornage; usage; photos/vidéos; prix et conditions de visite.
 
 ### Immobilier (vente uniquement)
-Offre ou recherche; type de bien; surfaces; pièces; état; équipements; documents déclarés; localisation; photos/vidéos; prix; visites.
+Offre ou recherche; type de bien; surfaces; pièces; état; équipements; documents déclarés; localisation; photos/vidéos; prix; visites. Pas de location dans le périmètre initial.
 
 ### Chantiers
-Appels d'offres; recherche d'un besoin; offre/proposition; travaux BTP; financement de projet. Prévoir objet, domaine, description, lieu, budget et nature du budget, échéance, délais, qualifications, critères, pièces demandées, modalités de réponse et informations de financement.
+Appels d'offres, recherche de besoins, propositions, travaux BTP et financement de projet; description, lieu, budget, échéance, qualifications, critères et pièces.
 
 ### Travaux & services
-Corps de métier; type d'intervention; zone; expérience; disponibilité; mode de tarification; matériel fourni; garanties; références et devis.
+Corps de métier, intervention, zone, expérience, disponibilité, tarification, matériel, garanties, références et devis.
 
 ### Matériaux
-Produit; marque/référence; quantité; unité; état; prix; disponibilité; livraison; localisation; photos et fournisseur.
+Produit, marque/référence, quantité, unité, état, prix, disponibilité, livraison, localisation, photos et fournisseur.
 
 ### Professionnels
-Entreprise ou indépendant; activité; spécialités; zone d'intervention; références; qualifications; documents professionnels déclarés; coordonnées professionnelles.
+Entreprise ou indépendant, activité, spécialités, zone, références, qualifications et documents professionnels déclarés.
 
-## 5. Modules transversaux à reprendre et adapter de GOLDOR
-- Authentification et profil.
-- Vérification d'identité et statut de vérification.
-- Identifiant public unique.
-- Favoris.
-- Messagerie privée et conversations de groupe.
-- Notifications distinctes des messages.
-- Dossiers et suivi d'étapes.
-- Administration et modération.
-- Candidatures de représentants.
-- Tableau de bord et statistiques.
-- Publicités et campagnes.
-- Journal des actions administratives.
-- Signalements et traitement des litiges.
+## 7. Modules transversaux
+Authentification, profil, vérification d'identité, identifiant public, favoris, messagerie privée et de groupe, notifications, dossiers, administration, modération, candidatures de représentants, statistiques, publicités, audit et signalements.
 
-Les messages doivent rester dans la messagerie. Une notification signale le nouveau message et ouvre la bonne conversation. Une conversation initiée depuis une annonce conserve le lien vers cette annonce et son dossier. Les administrateurs autorisés doivent pouvoir retrouver les conversations pertinentes sans contourner les droits d'accès.
+Les messages restent dans la messagerie; les notifications signalent les nouveaux messages et ouvrent la conversation concernée. Une conversation créée depuis une annonce conserve le lien vers l'annonce et le dossier associé.
 
-## 6. Règles métier à confirmer avant la phase données
-- MON CHANTIER ne propose pas de location immobilière dans le périmètre initial.
-- Les commissions et frais de visite concernent les catégories et opérations définies, pas les appels d'offres ou les prestations par défaut.
-- Les documents fonciers téléversés sont des déclarations/pièces à examiner; leur présence ne vaut pas certification juridique.
-- Les rôles et permissions sont distincts : visiteur, acheteur, vendeur, professionnel, représentant, modérateur, administrateur.
-- Une annonce suit un cycle lisible : brouillon, en attente, approuvée, correction demandée, refusée, suspendue, clôturée/expirée.
-- Les parcours doivent être conçus d'abord sur Web et Android avec des écrans cohérents.
+## 8. Règles métier
+- Un seul compte ordinaire par personne, sans statut permanent acheteur/vendeur.
+- Les positions dans les opérations sont contextuelles et peuvent varier d'une annonce ou d'un dossier à l'autre.
+- Les rôles Professionnel, Représentant, Modérateur et Administrateur correspondent à des fonctions ou autorisations spécifiques.
+- Les commissions et frais de visite ne s'appliquent qu'aux opérations explicitement concernées.
+- Les documents fournis ne valent pas certification juridique automatique.
+- Cycle d'annonce : brouillon, en attente, approuvée, correction demandée, refusée, suspendue, clôturée/expirée.
 
-## 7. Ordre de construction
-1. Valider le croquis et les menus.
-2. Construire les écrans et espaces Web et Android avec données de démonstration/locales uniquement si nécessaire.
-3. Vérifier les formulaires et parcours de navigation.
-4. Construire les tableaux de bord, dossiers, messages, notifications, administration et modération côté interface.
-5. Tester les deux plateformes et corriger les écarts.
-6. Après validation des interfaces seulement : définir le modèle de données, les règles Firestore, les index et les clés MON CHANTIER.
-7. Déployer les règles et clés MON CHANTIER, puis tester les parcours réels.
-8. Préparer les déploiements Web et Android.
+## 9. Ordre de construction
+1. Valider les menus et les parcours.
+2. Construire les interfaces Web et Android avec données locales/de démonstration.
+3. Vérifier formulaires, navigation et cohérence des deux plateformes.
+4. Construire les écrans de dossiers, messagerie, notifications, administration et modération.
+5. Tester et corriger les deux plateformes.
+6. Après validation des interfaces seulement : modèle de données, règles Firestore, index et clés propres à MON CHANTIER.
+7. Déployer et tester les parcours réels.
+8. Préparer les versions Web et Android.
 
-## 8. Hors périmètre de cette première phase
+## 10. Protections
 - Ne pas modifier le dépôt GOLDOR.
-- Ne pas copier de clés, secrets, service accounts ou règles de sécurité GOLDOR.
-- Ne pas déployer ni modifier les règles Firestore ou les clés pendant la construction du croquis et des interfaces.
+- Ne pas copier les secrets, clés, comptes de service ni règles de sécurité GOLDOR.
+- Ne pas modifier ni déployer Firestore pendant la phase de construction des interfaces.
