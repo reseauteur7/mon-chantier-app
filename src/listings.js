@@ -16,7 +16,7 @@ export async function fetchPublishedListings({ category = "all", search = "" } =
     .filter((item) => !normalized || [item.title, item.location, item.description, item.category].join(" ").toLocaleLowerCase("fr").includes(normalized));
 }
 
-export async function createListing({ ownerId, category, title, description, location, price = "" }) {
+export async function createListing({ ownerId, category, title, description, location, price = "", details = {} }) {
   if (!ownerId) throw new Error("Connectez-vous pour publier une annonce.");
   const clean = {
     ownerId,
@@ -25,6 +25,7 @@ export async function createListing({ ownerId, category, title, description, loc
     description: description.trim(),
     location: location.trim(),
     price: price.trim(),
+    details,
     status: "pending",
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -42,7 +43,7 @@ export async function fetchMyListings(ownerId) {
 
 export async function updateListing(id, ownerId, changes) {
   if (!id || !ownerId) throw new Error("Annonce ou utilisateur manquant.");
-  const allowed = ["category", "title", "description", "location", "price", "status"];
+  const allowed = ["category", "title", "description", "location", "price", "details", "status"];
   const update = Object.fromEntries(Object.entries(changes).filter(([key]) => allowed.includes(key)));
   update.updatedAt = serverTimestamp();
   await updateDoc(doc(listings(), id), update);
