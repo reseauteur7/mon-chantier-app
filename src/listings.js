@@ -18,7 +18,8 @@ export async function fetchPublishedListings({ category = "all", search = "" } =
 
 export async function createListing({ ownerId, category, title, description, location, price = "", details = {} }) {
   if (!ownerId) throw new Error("Connectez-vous pour publier une annonce.");
-  const clean = {\n    ownerId,
+  const clean = {
+    ownerId,
     category,
     title: title.trim(),
     description: description.trim(),
