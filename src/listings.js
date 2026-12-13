@@ -1,5 +1,6 @@
 import { collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, doc, updateDoc, deleteDoc } from "firebase/firestore";
 import { db } from "./firebase";
+import { doc, getDoc } from "firebase/firestore";
 
 const listings = () => {
   if (!db) throw new Error("Firebase n'est pas configuré. Renseignez .env.local.");
@@ -18,7 +19,10 @@ export async function fetchPublishedListings({ category = "all", search = "" } =
 
 export async function createListing({ ownerId, category, title, description, location, price = "", details = {} }) {
   if (!ownerId) throw new Error("Connectez-vous pour publier une annonce.");
-  const clean = {
+  const ownerSnap = await getDoc(doc(db, "users", ownerId));
+  const ownerProfile = ownerSnap.exists() ? ownerSnap.data() : {};
+  const structure = ownerProfile.accountType === "structure" && ownerProfile.structure?.name ? { publisherType: "structure", organization: { name: ownerProfile.structure.name, kind: ownerProfile.structure.kind || "", city: ownerProfile.structure.city || "", phone: ownerProfile.structure.phone || "" } } : { publisherType: "individual" };
+  const clean = {\n    ...structure,
     ownerId,
     category,
     title: title.trim(),
