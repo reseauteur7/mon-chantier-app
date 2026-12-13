@@ -19,6 +19,7 @@ export async function sendConversationMessage({ conversationId, senderId, text }
   const ref = doc(db, "conversations", conversationId); const snap = await getDoc(ref);
   if (!snap.exists() || !snap.data().participants?.includes(senderId)) throw new Error("Vous n'avez pas accès à cette conversation.");
   await addDoc(collection(ref, "messages"), { senderId, text: body, createdAt: serverTimestamp(), read: false });
+  if (other) await addDoc(collection(db, "notifications"), { userId: other, senderId, type: "message", title: "Nouveau message", body: body.slice(0, 160), conversationId, listingId: snap.data().listingId, read: false, createdAt: serverTimestamp() });
   const other = snap.data().participants.find(id => id !== senderId);
   await updateDoc(ref, { lastMessage: body.slice(0, 160), lastMessageAt: serverTimestamp(), updatedAt: serverTimestamp(), ...(other ? { ["unread." + other]: (snap.data().unread?.[other] || 0) + 1 } : {}) });
 }
