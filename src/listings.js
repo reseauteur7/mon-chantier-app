@@ -7,7 +7,7 @@ const listings = () => {
 };
 
 export async function fetchPublishedListings({ category = "all", search = "" } = {}) {
-  const constraints = [where("status", "==", "published"), orderBy("createdAt", "desc")];
+  const constraints = [where("status", "in", ["approved", "published"]), orderBy("createdAt", "desc")];
   if (category !== "all") constraints.unshift(where("category", "==", category));
   const snapshot = await getDocs(query(listings(), ...constraints));
   const normalized = search.trim().toLocaleLowerCase("fr");
@@ -25,7 +25,7 @@ export async function createListing({ ownerId, category, title, description, loc
     description: description.trim(),
     location: location.trim(),
     price: price.trim(),
-    status: "published",
+    status: "pending",
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
