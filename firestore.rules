@@ -3,62 +3,110 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function owns(uid) { return signedIn() && request.auth.uid == uid; }
+    function staff() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'moderator'];
+    }
+    function admin() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
     function validListing(data) {
       return data.keys().hasAll(['ownerId','category','title','description','location','price','status','createdAt','updatedAt']) &&
-        data.keys().hasOnly(['ownerId','category','title','description','location','price','status','createdAt','updatedAt']) &&
         data.ownerId is string && data.ownerId.size() > 0 &&
-        data.category in ['chantier','travaux','materiaux','pro'] &&
+        data.category in ['parcelle','immobilier','chantier','travaux','materiaux','pro'] &&
         data.title is string && data.title.size() > 0 && data.title.size() <= 100 &&
-        data.description is string && data.description.size() > 0 && data.description.size() <= 1200 &&
+        data.description is string && data.description.size() > 0 && data.description.size() <= 2000 &&
         data.location is string && data.location.size() > 0 && data.location.size() <= 160 &&
         data.price is string && data.price.size() <= 100 &&
-        data.status in ['published','draft','suspended','closed'] &&
-        data.createdAt is timestamp && data.updatedAt is timestamp;
+        data.status in ['pending','approved','rejected','modification_requested','sold','closed','expired','suspended','published','draft'] &&
+        data.createdAt is timestamp && data.updatedAt is timestamp &&
+        (!data.keys().hasAny(['imageUrls']) || (data.imageUrls is list && data.imageUrls.size() <= 8)) &&
+        (!data.keys().hasAny(['currency']) || data.currency in ['XOF','EUR','USD']) &&
+        (!data.keys().hasAny(['contactPhone']) || (data.contactPhone is string && data.contactPhone.size() <= 30)) &&
+        (!data.keys().hasAny(['listingType']) || data.listingType in ['offer','request']);
     }
     match /users/{uid} {
-      allow read: if owns(uid);
+      allow read: if owns(uid) || staff();
       allow create: if owns(uid) &&
         request.resource.data.keys().hasOnly(['displayName','email','photoURL','createdAt','phone','termsAccepted','termsVersion','termsAcceptedAt']) &&
         request.resource.data.keys().hasAll(['displayName','email','createdAt']) &&
         request.resource.data.email == request.auth.token.email &&
         (!request.resource.data.keys().hasAny(['termsAccepted','termsVersion','termsAcceptedAt']) ||
-          (request.resource.data.termsAccepted == true &&
-           request.resource.data.termsVersion == '1.0' &&
-           request.resource.data.termsAcceptedAt is timestamp));
+          (request.resource.data.termsAccepted == true && request.resource.data.termsVersion == '1.0' && request.resource.data.termsAcceptedAt is timestamp));
       allow update: if owns(uid) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','photoURL','phone','updatedAt','termsAccepted','termsVersion','termsAcceptedAt']) &&
         request.resource.data.email == resource.data.email &&
         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['termsAccepted','termsVersion','termsAcceptedAt']) ||
           (request.resource.data.termsAccepted == true && request.resource.data.termsVersion == '1.0' && request.resource.data.termsAcceptedAt is timestamp));
-      allow delete: if false;
+      allow delete: if admin();
     }
     match /users/{uid}/favorites/{listingId} {
       allow read, create, delete: if owns(uid);
       allow update: if false;
     }
+    match /listings/{listingId} {
+      allow read: if resource.data.status == 'approved' || resource.data.status == 'published' || (signedIn() && resource.data.ownerId == request.auth.uid) || staff();
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid &&
+        request.resource.data.status in ['pending','published'] && validListing(request.resource.data);
+      allow update: if staff() && validListing(request.resource.data) ||
+        (signedIn() && resource.data.ownerId == request.auth.uid &&
+          request.resource.data.ownerId == resource.data.ownerId &&
+          request.resource.data.createdAt == resource.data.createdAt &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['category','title','description','location','price','currency','imageUrls','contactPhone','listingType','updatedAt','status']) &&
+          request.resource.data.status in ['pending','draft','closed','sold'] && validListing(request.resource.data));
+      allow delete: if staff() || (signedIn() && resource.data.ownerId == request.auth.uid);
+    }
     match /reports/{reportId} {
       allow create: if signedIn() &&
         request.resource.data.keys().hasOnly(['listingId','reporterId','reason','details','status','createdAt']) &&
-        request.resource.data.keys().hasAll(['listingId','reporterId','reason','details','status','createdAt']) &&
         request.resource.data.reporterId == request.auth.uid &&
         request.resource.data.listingId is string && request.resource.data.listingId.size() > 0 &&
         request.resource.data.reason in ['fraud','inappropriate','spam','unsafe','other'] &&
         request.resource.data.details is string && request.resource.data.details.size() <= 500 &&
         request.resource.data.status == 'open' && request.resource.data.createdAt is timestamp;
-      allow read, update, delete: if false;
+      allow read, update: if staff();
+      allow delete: if admin();
     }
-    match /listings/{listingId} {
-      allow read: if resource.data.status == 'published' ||
-        (signedIn() && resource.data.ownerId == request.auth.uid);
+    match /conversations/{conversationId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.participants;
       allow create: if signedIn() &&
-        request.resource.data.ownerId == request.auth.uid &&
-        validListing(request.resource.data);
-      allow update: if signedIn() &&
-        resource.data.ownerId == request.auth.uid &&
-        request.resource.data.ownerId == resource.data.ownerId &&
-        request.resource.data.createdAt == resource.data.createdAt &&
-        validListing(request.resource.data);
-      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+        request.resource.data.participants is list && request.resource.data.participants.size() == 2 &&
+        request.auth.uid in request.resource.data.participants &&
+        request.resource.data.buyerId == request.auth.uid &&
+        request.resource.data.listingId is string &&
+        exists(/databases/$(database)/documents/listings/$(request.resource.data.listingId)) &&
+        get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data.ownerId == request.resource.data.sellerId &&
+        request.resource.data.sellerId in request.resource.data.participants;
+      allow update: if signedIn() && request.auth.uid in resource.data.participants &&
+        request.resource.data.participants == resource.data.participants &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','lastMessageAt','updatedAt','unread']);
+      allow delete: if false;
+      match /messages/{messageId} {
+        function participant() {
+          return signedIn() &&
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants.hasAny([request.auth.uid]);
+        }
+        allow read: if participant();
+        allow create: if participant() &&
+          request.resource.data.keys().hasOnly(['senderId','text','createdAt','read']) &&
+          request.resource.data.senderId == request.auth.uid &&
+          request.resource.data.text is string && request.resource.data.text.size() > 0 &&
+          request.resource.data.text.size() <= 3000 &&
+          request.resource.data.createdAt is timestamp && request.resource.data.read == false;
+        allow update: if participant() &&
+          resource.data.senderId != request.auth.uid &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) &&
+          request.resource.data.read == true;
+        allow delete: if false;
+      }
+    }
+    match /notifications/{notificationId} {
+      allow read, update: if signedIn() && resource.data.userId == request.auth.uid &&
+        (request.method != 'update' || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read','readAt']));
+      allow create, delete: if false;
     }
     match /{document=**} { allow read, write: if false; }
   }
