@@ -7,7 +7,7 @@ function listingCollection() {
 }
 
 export async function getPublishedListings(category = 'all') {
-  const filters = [where('status', '==', 'published'), orderBy('createdAt', 'desc')];
+  const filters = [where('status', 'in', ['approved','published']), orderBy('createdAt', 'desc')];
   if (category !== 'all') filters.unshift(where('category', '==', category));
   const snapshot = await getDocs(query(listingCollection(), ...filters));
   return snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -22,7 +22,7 @@ export async function publishListing(user, input) {
     description: input.description.trim(),
     location: input.location.trim(),
     price: (input.price || '').trim(),
-    status: 'published',
+    status: 'pending',
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
