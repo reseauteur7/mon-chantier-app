@@ -1,4 +1,4 @@
-import { collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, doc, getDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from './firebase';
 
 function listingCollection() {
@@ -15,7 +15,10 @@ export async function getPublishedListings(category = 'all') {
 
 export async function publishListing(user, input) {
   if (!user?.uid) throw new Error('Connectez-vous pour publier.');
-  const data = {
+  const ownerSnap = await getDoc(doc(db, 'users', user.uid));
+  const ownerProfile = ownerSnap.exists() ? ownerSnap.data() : {};
+  const structure = ownerProfile.accountType === 'structure' && ownerProfile.structure?.name ? { publisherType: 'structure', organization: { name: ownerProfile.structure.name, kind: ownerProfile.structure.kind || '', city: ownerProfile.structure.city || '', phone: ownerProfile.structure.phone || '' } } : { publisherType: 'individual' };
+  const data = {\n    ...structure,
     ownerId: user.uid,
     category: input.category,
     title: input.title.trim(),
