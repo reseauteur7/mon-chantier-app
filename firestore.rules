@@ -36,11 +36,12 @@ service cloud.firestore {
         request.resource.data.email == request.auth.token.email &&
         (!request.resource.data.keys().hasAny(['termsAccepted','termsVersion','termsAcceptedAt']) ||
           (request.resource.data.termsAccepted == true && request.resource.data.termsVersion == '1.0' && request.resource.data.termsAcceptedAt is timestamp));
-      allow update: if owns(uid) &&
+      allow update: if (owns(uid) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','photoURL','phone','updatedAt','termsAccepted','termsVersion','termsAcceptedAt']) &&
         request.resource.data.email == resource.data.email &&
         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['termsAccepted','termsVersion','termsAcceptedAt']) ||
-          (request.resource.data.termsAccepted == true && request.resource.data.termsVersion == '1.0' && request.resource.data.termsAcceptedAt is timestamp));
+          (request.resource.data.termsAccepted == true && request.resource.data.termsVersion == '1.0' && request.resource.data.termsAcceptedAt is timestamp))) ||
+        (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']) && request.resource.data.role in ['user','seller','buyer','moderator','admin']);
       allow delete: if admin();
     }
     match /users/{uid}/favorites/{listingId} {
