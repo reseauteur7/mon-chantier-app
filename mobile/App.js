@@ -7,7 +7,7 @@ import { getPublishedListings, publishListing, getMyListings, updateMyListing, r
 import { ensureUserProfile, recordTermsAcceptance } from './account';
 import { fetchFavoriteIds, toggleFavorite } from './favorites';
 
-const categories = [{id:'chantier',label:'Chantiers',icon:'🏗️'},{id:'travaux',label:'Travaux & services',icon:'🛠️'},{id:'materiaux',label:'Matériaux',icon:'🧱'},{id:'pro',label:'Professionnels',icon:'👷'}];
+const categories = [{id:'parcelle',label:'Parcelles',icon:'📍'},{id:'immobilier',label:'Immobilier',icon:'🏠'},{id:'chantier',label:'Chantiers',icon:'🏗️'},{id:'travaux',label:'Travaux & services',icon:'🛠️'},{id:'materiaux',label:'Matériaux',icon:'🧱'},{id:'pro',label:'Professionnels',icon:'👷'}];
 export default function App(){
  const [user,setUser]=React.useState(null),[authReady,setAuthReady]=React.useState(false),[email,setEmail]=React.useState(''),[password,setPassword]=React.useState(''),[register,setRegister]=React.useState(false);
  const [search,setSearch]=React.useState(''),[category,setCategory]=React.useState('all'),[showForm,setShowForm]=React.useState(false),[title,setTitle]=React.useState(''),[city,setCity]=React.useState(''),[description,setDescription]=React.useState(''),[price,setPrice]=React.useState(''),[type,setType]=React.useState('chantier'),[notice,setNotice]=React.useState(''),[items,setItems]=React.useState([]),[loading,setLoading]=React.useState(false),[mine,setMine]=React.useState([]),[editId,setEditId]=React.useState(null),[cguAccepted,setCguAccepted]=React.useState(false),[showCgu,setShowCgu]=React.useState(false),[favorites,setFavorites]=React.useState([]),[onlyFavorites,setOnlyFavorites]=React.useState(false);
