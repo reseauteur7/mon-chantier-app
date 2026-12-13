@@ -38,8 +38,10 @@ service cloud.firestore {
         (!request.resource.data.keys().hasAny(['termsAccepted','termsVersion','termsAcceptedAt']) ||
           (request.resource.data.termsAccepted == true && request.resource.data.termsVersion == '1.0' && request.resource.data.termsAcceptedAt is timestamp));
       allow update: if (owns(uid) &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','photoURL','phone','updatedAt','termsAccepted','termsVersion','termsAcceptedAt']) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','photoURL','phone','updatedAt','termsAccepted','termsVersion','termsAcceptedAt','accountType','structure']) &&
         request.resource.data.email == resource.data.email &&
+        (!request.resource.data.keys().hasAny(['accountType']) || request.resource.data.accountType in ['user','structure']) &&
+        (!request.resource.data.keys().hasAny(['structure']) || request.resource.data.structure is map) &&
         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['termsAccepted','termsVersion','termsAcceptedAt']) ||
           (request.resource.data.termsAccepted == true && request.resource.data.termsVersion == '1.0' && request.resource.data.termsAcceptedAt is timestamp))) ||
         (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']) && request.resource.data.role in ['user','seller','buyer','moderator','admin']);
