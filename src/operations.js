@@ -1,0 +1,8 @@
+import { collection, doc, onSnapshot, orderBy, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
+import { db } from "./firebase";
+const requireDb=()=>{if(!db)throw new Error("Firebase MON CHANTIER n'est pas configuré.");};
+export function subscribePendingListings(onData,onError){requireDb();return onSnapshot(query(collection(db,"listings"),where("status","==","pending"),orderBy("createdAt","asc")),s=>onData(s.docs.map(d=>({id:d.id,...d.data()}))),onError);}
+export function subscribeListingReports(onData,onError){requireDb();return onSnapshot(query(collection(db,"reports"),where("status","==","open"),orderBy("createdAt","asc")),s=>onData(s.docs.map(d=>({id:d.id,...d.data()}))),onError);}
+export async function decideListing({listingId,staffId,status,reason=""}){requireDb();if(!listingId||!staffId||!["approved","rejected","modification_requested","suspended"].includes(status))throw new Error("Décision de modération invalide.");await updateDoc(doc(db,"listings",listingId),{status,moderationReason:reason.trim().slice(0,500),moderatedBy:staffId,moderatedAt:serverTimestamp(),updatedAt:serverTimestamp()});}
+export async function closeReport(reportId,staffId,resolution="reviewed"){requireDb();if(!reportId||!staffId)throw new Error("Signalement manquant.");await updateDoc(doc(db,"reports",reportId),{status:"closed",resolution,resolvedBy:staffId,resolvedAt:serverTimestamp()});}
+export function subscribeUsers(onData,onError){requireDb();return onSnapshot(query(collection(db,"users"),orderBy("createdAt","desc")),s=>onData(s.docs.map(d=>({id:d.id,...d.data()}))),onError);}
